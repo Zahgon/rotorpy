@@ -28,16 +28,7 @@ def cvxopt_solve_qp(P, q, G=None, h=None, A=None, b=None):
     Outputs:
         The optimal solution to the quadratic program
     """
-    P = .5 * (P + P.T)  # make sure P is symmetric
-    args = [cvxopt.matrix(P), cvxopt.matrix(q)]
-    if G is not None:
-        args.extend([cvxopt.matrix(G), cvxopt.matrix(h)])
-    if A is not None:
-        args.extend([cvxopt.matrix(A), cvxopt.matrix(b)])
-    sol = cvxopt.solvers.qp(*args)
-    if 'optimal' not in sol['status']:
-        return None
-    return np.array(sol['x']).reshape((P.shape[1],))
+    pass
 
 def H_fun(dt, k=7):
     """
@@ -49,22 +40,7 @@ def H_fun(dt, k=7):
     Outputs:
         H, numpy array, matrix containing the min snap cost function for that segment. Assumes the polynomial is at least order 5.
     """
-
-    H = np.zeros((k+1,k+1))
-
-    # TODO: implement automatic cost function based on the desired cost functional (snap or jerk) and the order of the polynomial, k. 
-
-    seventh_order_cost = np.array([[576*dt, 1440*dt**2, 2880*dt**3, 5040*dt**4],
-                                   [1440*dt**2, 4800*dt**3, 10800*dt**4, 20160*dt**5],
-                                   [2880*dt**3, 10800*dt**4, 25920*dt**5, 50400*dt**6],
-                                   [5040*dt**4, 20160*dt**5, 50400*dt**6, 100800*dt**7]])
-
-    # Only take up to the (k+1) entries
-    cost = seventh_order_cost[0:(k+1-4), 0:(k+1-4)]
-
-    H[4:(k+1),4:(k+1)] = cost
-
-    return H 
+    pass
 
 def get_1d_constraints(keyframes, delta_t, m, k=7, vmax=5, vstart=0, vend=0):
     """
@@ -103,61 +79,7 @@ def get_1d_constraints(keyframes, delta_t, m, k=7, vmax=5, vstart=0, vend=0):
         h, numpy array, array of inequality constraints (right side).
 
     """
-
-    # The constraint matrices to be filled out.
-    A = []
-    b = []
-    G = []
-    h = []
-
-    for i in range(m): # for each segment...
-        # Gets the segment duration
-        dt = delta_t[i]
-
-        # Position continuity at the beginning of the segment
-        A.append([0]*(k+1)*i + [1] + [0]*(k) + [0]*(k+1)*(m-i-1))
-        b.append(keyframes[i])
-
-        # Position continuity at the end of the segment
-        A.append([0]*(k+1)*i + [dt**j for j in range(k+1)] + [0]*(k+1)*(m-i-1))
-        b.append(keyframes[i+1])
-
-        # Intermediate smoothness constraints
-        if i < (m-1): # we don't want to include the last segment for this loop
-
-            A.append([0]*(k+1)*i + [0] + [-j*dt**(j-1) for j in range(1, k+1)] + [0] + [j*(0)**(j-1) for j in range(1, k+1)] + [0]*(k+1)*(m-i-2))  # Velocity
-            b.append(0)
-            A.append([0]*(k+1)*i + [0]*2 + [-(j-1)*j*dt**(j-2) for j in range(2, k+1)] + [0]*2 + [(j-1)*j*(0)**(j-2) for j in range(2, k+1)] + [0]*(k+1)*(m-i-2))  # Acceleration
-            b.append(0)
-            A.append([0]*(k+1)*i + [0]*3 + [-(j-2)*(j-1)*j*dt**(j-3) for j in range(3, k+1)] + [0]*3 + [(j-2)*(j-1)*j*(0)**(j-3) for j in range(3, k+1)] + [0]*(k+1)*(m-i-2))  # Jerk
-            b.append(0)
-            A.append([0]*(k+1)*i + [0]*4 + [-(j-3)*(j-2)*(j-1)*j*dt**(j-4) for j in range(4, k+1)] + [0]*4 + [(j-3)*(j-2)*(j-1)*j*(0)**(j-4) for j in range(4, k+1)] + [0]*(k+1)*(m-i-2))  # Snap
-            b.append(0)
-
-        # Inequality constraints 
-        G.append([0]*(k+1)*i + [0] + [j*(0.5*dt)**(j-1) for j in range(1, k+1)] + [0]*(k+1)*(m-i-1))  # Velocity constraint at midpoint
-        h.append(vmax)
-
-    A.append([0] + [j*(0)**(j-1) for j in range(1, k+1)] + [0]*(k+1)*(m-1))              # Velocity at start
-    b.append(vstart)
-    A.append([0]*(k+1)*(m-1) + [0] + [j*(dt)**(j-1) for j in range(1, k+1)])              # Velocity at end
-    b.append(vend)
-    A.append([0]*2 + [(j-1)*j*(0)**(j-2) for j in range(2, k+1)] + [0]*(k+1)*(m-1))        # Acceleration = 0 at start
-    b.append(0)
-    A.append([0]*(k+1)*(m-1) + [0]*2 + [(j-1)*j*(dt)**(j-2) for j in range(2, k+1)])       # Acceleration = 0 at end
-    b.append(0)
-    A.append([0]*3 + [(j-2)*(j-1)*j*(0)**(j-3) for j in range(3, k+1)]  + [0]*(k+1)*(m-1))        # Jerk = 0 at start
-    b.append(0)
-    A.append([0]*(k+1)*(m-1) + [0]*3 + [(j-2)*(j-1)*j*(dt)**(j-3) for j in range(3, k+1)])       # Jerk = 0 at end
-    b.append(0)
-
-    # Convert to numpy arrays and ensure floats to work with cvxopt. 
-    A = np.array(A).astype(float)
-    b = np.array(b).astype(float)
-    G = np.array(G).astype(float)
-    h = np.array(h).astype(float)
-
-    return (A, b, G, h)
+    pass
 
 class MinSnap(object):
     """

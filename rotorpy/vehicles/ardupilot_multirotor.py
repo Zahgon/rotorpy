@@ -25,7 +25,7 @@ class ControlCommand:
     cmd_motor_speeds: List[int] = field(default_factory=lambda: [0, 0, 0, 0])
         
     def to_dict(self) -> dict:
-        return asdict(self)
+        pass
 
 x0 = {'x': np.array([0,0,0]),
       'v': np.zeros(3,),

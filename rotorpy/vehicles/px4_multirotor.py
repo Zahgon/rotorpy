@@ -34,8 +34,7 @@ class SensorSource:
 
 def _compute_hover_rotor_speeds(mass, k_eta, num_rotors, g=9.81):
     """Solve N·k_eta·ω² = m·g for ω and return an array length num_rotors."""
-    omega = np.sqrt((mass * g) / (num_rotors * k_eta))
-    return np.full(num_rotors, omega)
+    pass
 
 class PX4Multirotor(Multirotor):
     """PX4 Multirotor Vehicle Model

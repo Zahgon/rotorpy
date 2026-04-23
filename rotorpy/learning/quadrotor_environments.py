@@ -282,39 +282,7 @@ class QuadrotorEnv(VecEnv):
                         'vel_bound': the min/max velocity region for random placement
 
         """
-        options = self.reset_options
-        # If any options are not specified, set them to default values.
-        if 'pos_bound' not in options:
-            options['pos_bound'] = 2
-        if 'vel_bound' not in options:
-            options['vel_bound'] = 0
-        if 'initial_states' not in options:
-            options['initial_states'] = 'random'
-
-        # Assert that the bounds are greater than or equal to 0.
-        assert options['pos_bound'] >= 0 and options['vel_bound'] >= 0, "Bounds must be greater than or equal to 0."
-
-        # Reset the gym environment
-        if seed is not None:
-            np.random.seed(seed)
-            torch.manual_seed(seed)
-
-        for i in range(self.num_envs):
-            self.reset_idx(i, options)
-
-        # Reset the time
-        self.t = np.zeros(self.num_envs)
-
-        # Reset the rewards
-        self.reward = np.zeros(self.num_envs)
-
-        # Now get observation and info using the new state
-        observation = self._get_obs()
-        self.reset_infos = {}
-
-        self.render()
-
-        return observation
+        pass
 
     def step(self, action):
         """
@@ -531,29 +499,19 @@ class QuadrotorEnv(VecEnv):
         pass
 
     def get_attr(self, attr_name, indices = None):
-        return getattr(self, attr_name)
+        pass
 
     def env_is_wrapped(self, wrapper_class, indices = None):
-        return [False for i in range(self.num_envs)]
+        pass
 
     def env_method(self, method_name, *method_args, indices = None, **method_kwargs):
         pass
 
     def step_async(self, actions):
-        self.async_action = actions
+        pass
 
     def step_wait(self):
-        results = self.step(self.async_action)
-        self.async_action = None
-        return results
+        pass
 
 def make_default_vec_env(num_envs, quad_params, control_mode, device, **kwargs):
-    num_drones = num_envs
-    init_rotor_speed = 1788.53
-    x0 = {'x': torch.zeros(num_drones,3, device=device).double(),
-          'v': torch.zeros(num_drones, 3, device=device).double(),
-          'q': torch.tensor([0, 0, 0, 1], device=device).repeat(num_drones, 1).double(),
-          'w': torch.zeros(num_drones, 3, device=device).double(),
-          'wind': torch.zeros(num_drones, 3, device=device).double(),
-          'rotor_speeds': torch.tensor([init_rotor_speed, init_rotor_speed, init_rotor_speed, init_rotor_speed], device=device).repeat(num_drones, 1).double()}
-    return QuadrotorEnv(num_envs, initial_states=x0, quad_params=quad_params, max_time=5, control_mode=control_mode, device=device, **kwargs)
+    pass

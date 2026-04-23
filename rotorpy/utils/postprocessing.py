@@ -91,16 +91,4 @@ def save_sim_data(result, filename="output.csv"):
     """
     Saves the data in result as a csv file for post processing.
     """
-
-    if not (".csv" in filename):
-        # Check whether or not filename contains .csv
-        filename = filename + ".csv"
-
-    # Get dataframe from simulation data. 
-    df = unpack_sim_data(result)
-
-    # Send it to csv file and save it in /rotorpy/data_out/ file. 
-    path = os.path.join(os.path.dirname(__file__), '..', 'data_out/'+filename)
-    df.to_csv(path)
-
-    return 
+    pass

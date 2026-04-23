@@ -25,17 +25,7 @@ def edges_from_extents_2d(extents):
 
 
     """
-    xmin = extents[0]
-    xmax = extents[1]
-    ymin = extents[2]
-    ymax = extents[3]
-
-    edges = [(xmin, ymin, xmax, ymin), 
-             (xmax, ymin, xmax, ymax), 
-             (xmax, ymax, xmin, ymax), 
-             (xmin, ymax, xmin, ymin)]
-
-    return edges
+    pass
 
 class TwoDRangeSensor():
     """

@@ -16,9 +16,7 @@ class ClosingFuncAnimation(FuncAnimation):
         FuncAnimation.__init__(self, fig, func, *args, **kwargs)
         
     def _step(self, *args):
-        still_going = FuncAnimation._step(self, *args)
-        if self._close_on_finish and not still_going:
-            plt.close(self._fig)
+        pass
 
 def _decimate_index(time, sample_time):
     """
@@ -107,9 +105,7 @@ def animate(time, position, rotation, wind, animate_wind, world, filename=None, 
     title_artist = ax.set_title('t = {}'.format(time[0]))
 
     def init():
-        ax.draw(fig.canvas.get_renderer())
-        # return world_artists + list(cquad.artists) + [title_artist]
-        return world_artists + [title_artist] + [q.artists for q in quads]
+        pass
 
     def update(frame):
         title_artist.set_text('t = {:.2f}'.format(time[frame]))

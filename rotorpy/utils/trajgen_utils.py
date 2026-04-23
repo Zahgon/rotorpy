@@ -185,29 +185,7 @@ def sample_trajectory(traj_obj, t_arr):
         yaw_dot: an (N_t,) array of the desired yaw rates from the trajectory.
         yaw_ddot: an (N_t,) array of the desired yaw accelerations from the trajectory.
     """
-
-    N_t = t_arr.shape[0]
-    position = np.zeros((N_t, 3))
-    velocity = np.zeros((N_t, 3))
-    acceleration = np.zeros((N_t, 3))
-    jerk = np.zeros((N_t, 3))
-    snap = np.zeros((N_t, 3))
-    yaw = np.zeros((N_t,))
-    yaw_dot = np.zeros((N_t,))
-    yaw_ddot = np.zeros((N_t,))
-
-    for i, t in enumerate(t_arr):
-        flat = traj_obj.update(t)
-        position[i, :] = flat['x']
-        velocity[i, :] = flat['x_dot']
-        acceleration[i, :] = flat['x_ddot']
-        jerk[i, :] = flat['x_dddot']
-        snap[i, :] = flat['x_ddddot']
-        yaw[i] = flat['yaw']
-        yaw_dot[i] = flat['yaw_dot']
-        yaw_ddot[i] = flat['yaw_ddot']
-
-    return position, velocity, acceleration, jerk, snap, yaw, yaw_dot, yaw_ddot
+    pass
 
 
 def generate_random_minsnap_traj(world,

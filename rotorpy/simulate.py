@@ -187,18 +187,7 @@ def traj_end_exit(initial_state, trajectory, using_vio = False):
         min_time = 0
 
     def exit_fn(time, state):
-        cur_attitude = Rotation.from_quat(state['q'])
-        err_attitude = rotf * cur_attitude.inv() # Rotation between current and final
-        angle = norm(err_attitude.as_rotvec()) # angle in radians from vertical
-        # Success is reaching near-zero speed with near-zero position error.
-        if using_vio:
-            # set larger threshold for VIO due to noisy measurements
-            if time >= min_time and norm(state['x'] - xf) < 1 and norm(state['v']) <= 1 and angle <= 1:
-                return ExitStatus.COMPLETE
-        else:
-            if time >= min_time and norm(state['x'] - xf) < 0.02 and norm(state['v']) <= 0.03 and angle <= 0.02:
-                return ExitStatus.COMPLETE
-        return None
+        pass
     return exit_fn
 
 def time_exit(time, t_final):
@@ -292,81 +281,7 @@ def simulate_batch(world,
             For efficiency, if drone i terminates at timestep n < N, the outputs in 'state', 'control', 'imu', 'imu_gt', and 'flat'
             for that drone for all subsequent timesteps will be NaN. 'exit_timesteps' contains the value n for each drone in the batch.
     """
-
-    assert(torch.is_tensor(initial_states[k]) for k in initial_states.keys())
-
-    if wind_profile is None:
-        wind_profile = rotorpy.wind.default_winds.BatchedNoWind(vehicles.num_drones)
-    if len(world.world['blocks']) > 0:
-        raise Warning("Batched simulation does not check for collisions.")
-    t_final = np.array(t_final)
-
-    if terminate is None:    # Default exit. Terminate at final position of trajectory.
-        normal_exit = traj_end_exit_batch(initial_states, trajectories, using_vio = False)
-    elif terminate is False: # Never exit before timeout.
-        normal_exit = lambda t, s: None
-    else:                    # Custom exit.
-        normal_exit = terminate
-
-    if start_times is None:
-        time_array = [np.zeros(vehicles.num_drones)]
-    else:
-        time_array = [start_times]
-    exit_status = np.array([None] * vehicles.num_drones)
-    done = np.zeros(vehicles.num_drones, dtype=bool)
-    running_idxs = np.arange(vehicles.num_drones)
-    exit_timesteps = np.zeros(vehicles.num_drones, dtype=int)
-    state   = [copy.deepcopy(initial_states)]
-    flat    = [trajectories.update(time_array[-1])]
-    control = [controller.update(time_array[-1], state[-1], flat[-1], idxs=None)]
-    statedot = vehicles.statedot(state[-1], control[-1], t_step, running_idxs.flatten())
-    imu_measurements = [imu.measurement(state[-1], statedot, with_noise=True)]
-    imu_gt = [imu.measurement(state[-1], statedot, with_noise=False)]
-    step = 0
-    total_num_frames = 0
-    total_time = 0
-
-    while True:
-        step_start_time = time.time()
-        prev_status = np.array(done, dtype=bool)
-        se = safety_exit_batch(world, safety_margin, state[-1], flat[-1], control[-1])
-        ne = normal_exit(time_array[-1], state[-1])
-        te = time_exit_batch(time_array[-1], t_final)
-        exit_status[running_idxs] = np.where(se[running_idxs], ExitStatus.OVER_SPEED, None)  # Not exactly correct.
-        exit_status[running_idxs] = np.where(ne[running_idxs], ExitStatus.COMPLETE, None)
-        exit_status[running_idxs] = np.where(te[running_idxs], ExitStatus.TIMEOUT, None)
-
-        done = np.logical_or(done, se)
-        done = np.logical_or(done, ne)
-        done = np.logical_or(done, te)
-        done_this_iter = np.logical_xor(prev_status, done)
-        exit_timesteps[done_this_iter] = step+1
-        if np.all(done):
-            break
-        running_idxs = np.nonzero(np.logical_not(done))[0]
-
-        time_array.append(time_array[-1] + t_step)
-        state[-1]['wind'] = wind_profile.update(time_array[-1], state[-1]['x'])
-        state.append(vehicles.step(state[-1], control[-1], t_step, idxs=running_idxs.flatten()))
-        flat.append(trajectories.update(time_array[-1]))
-        control.append(controller.update(time_array[-1], state[-1], flat[-1], idxs=running_idxs.flatten()))
-
-        statedot = vehicles.statedot(state[-1], control[-1], t_step, running_idxs.flatten())
-        imu_measurements.append(imu.measurement(state[-1], statedot, running_idxs.flatten(), with_noise=True))
-        imu_gt.append(imu.measurement(state[-1], statedot, running_idxs.flatten(), with_noise=False))
-        step += 1
-        fps = len(running_idxs) / (time.time() - step_start_time)
-        total_time += time.time() - step_start_time
-        total_num_frames += len(running_idxs)
-        if print_fps:
-            print(f"FPS at step {step} = {fps}")
-    if print_fps:
-        print(f"Average FPS of batched simulation was {total_num_frames/total_time}")
-    time_array    = np.array(time_array, dtype=float)
-    state   = merge_dicts_batch(state)
-    control         = merge_dicts_batch(control)
-    flat            = merge_dicts_batch(flat)
-    return (time_array, state, control, flat, imu_measurements, imu_gt, exit_status, exit_timesteps)
+    pass
 
 
 def merge_dicts_batch(dicts_in):
@@ -376,13 +291,7 @@ def merge_dicts_batch(dicts_in):
     and analysis. Requires dicts to have consistent keys and have values that
     are numpy arrays.
     """
-    dict_out = {}
-    for k in dicts_in[0].keys():
-        dict_out[k] = []
-        for d in dicts_in:
-            dict_out[k].append(d[k].cpu().numpy())
-        dict_out[k] = np.array(dict_out[k])
-    return dict_out
+    pass
 
 
 def traj_end_exit_batch(initial_state, trajectory, using_vio = False):
@@ -392,47 +301,18 @@ def traj_end_exit_batch(initial_state, trajectory, using_vio = False):
     initial state is already at the end of the trajectory, the simulation will
     run for at least one second before testing again.
     """
-
-    xf = trajectory.update(np.inf)['x']
-    yawf = trajectory.update(np.inf)['yaw'].unsqueeze(-1)  # (num_drones, 1)
-    rotf = roma.rotvec_to_rotmat(yawf*torch.tensor([0,0,1], device=initial_state['x'].device).unsqueeze(0))
-    min_times = torch.all(torch.eq(initial_state['x'], xf), dim=-1).float()
-
-    def exit_fn(time, state):
-        cur_attitudes = roma.unitquat_to_rotmat(state['q'])
-        err_attitudes = rotf * torch.linalg.inv(cur_attitudes)
-        angle = torch.linalg.norm(roma.rotmat_to_rotvec(err_attitudes))
-        device = state['x'].device
-        # Success is reaching near-zero speed with near-zero position error.
-        if using_vio:
-            # set larger threshold for VIO due to noisy measurements
-            cond1 = torch.logical_and(torch.from_numpy(time).to(device) >= min_times, torch.linalg.norm(state['x'] - xf, dim=-1) < 1)
-            cond2 = torch.logical_and(torch.linalg.norm(state['v'], dim=-1) <= 1, angle <= 1)
-            cond = torch.logical_and(cond1, cond2).cpu().numpy()
-        else:
-            cond1 = torch.logical_and(torch.from_numpy(time).to(device) >= min_times, torch.linalg.norm(state['x'] - xf, dim=-1) < 0.02)
-            cond2 = torch.logical_and(torch.linalg.norm(state['v'], dim=-1) <= 0.02, angle <= 0.02)
-            cond = torch.logical_and(cond1, cond2).cpu().numpy()
-        return np.where(cond, True, False)
-    return exit_fn
+    pass
 
 
 def time_exit_batch(times: np.ndarray, t_finals: np.ndarray):
     """
     Return True if the time exceeds t_final, otherwise None.
     """
-    return np.where(times >= t_finals, True, False)
+    pass
 
 
 def safety_exit_batch(world, margin, state, flat, control):
     """
     Return True per drone if their safety conditions is violated, otherwise 0.
     """
-    status = np.zeros(state['x'].shape[0], dtype=bool)
-    status = np.where(np.any(np.abs(state['v'].cpu().numpy()) > 20, axis=-1),
-                      True,
-                      status)
-    status = np.where(np.any(np.abs(state['w'].cpu().numpy()) > 100, axis=-1),
-                      True,
-                      status)
-    return status
+    pass

@@ -22,9 +22,7 @@ class HelperNumpyJSONEncoder(json.JSONEncoder):
     This encoder encodes Numpy arrays as lists.
     """
     def default(self, o):
-        if isinstance(o, np.ndarray):
-            return o.tolist()
-        return json.JSONEncoder.default(self, o)
+        pass
 
 class NumpyJSONEncoder(json.JSONEncoder):
     """
@@ -46,30 +44,8 @@ class NumpyJSONEncoder(json.JSONEncoder):
 
     def encode(self, o):
         # If o fits on a single line, do so.
-        line = json.dumps(o, cls=HelperNumpyJSONEncoder)
-        if len(line) <= self.MAX_WIDTH:
-            return line
-        # Otherwise, break o into pieces.
-        else:
-            # If a list, split each entry into a separate line.
-            if isinstance(o, (list, tuple)):
-                self.indentation_level += 1
-                output = [self.indent_str + self.encode(el) for el in o]
-                self.indentation_level -= 1
-                return "[\n" + ",\n".join(output) + "\n" + self.indent_str + "]"
-            # If a dict, each key/value pair into a separate line.
-            if isinstance(o, dict):
-                self.indentation_level += 1
-                output = [self.indent_str + f"{json.dumps(k)}: {self.encode(v)}" for k, v in o.items()]
-                self.indentation_level -= 1
-                return "{\n" + ",\n".join(output) + "\n" + self.indent_str + "}"
-            # Otherwise use default encoding.
-            return json.dumps(o)
+        pass
 
     @property
     def indent_str(self) -> str:
-        if self.indent == None:
-            indent = 0
-        else:
-            indent = self.indent
-        return " " * self.indentation_level * indent
+        pass

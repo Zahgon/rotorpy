@@ -159,18 +159,7 @@ class Environment():
         """
         Save the simulation data in self.results to a file. 
         """
-
-        if savepath is None:
-            savepath = "rotorpy_simulation_results.csv"
-
-        if self.result is None:
-            print("Error: cannot save if no results have been generated! Aborting save.")
-            return
-        else:
-            if not ".csv" in savepath:
-                savepath = savepath + ".csv"
-            dataframe = unpack_sim_data(self.result)
-            dataframe.to_csv(savepath)
+        pass
 
 
 if __name__=="__main__":

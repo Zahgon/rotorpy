@@ -18,13 +18,7 @@ def generate_random_vehicle_params(num_drones,
         nominal_params: the nominal parameters for the drone, i.e. the center of each sampling distribution.
         randomization_ranges: the range with which parameters are selected. 
     """
-
-    batch_params = BatchedMultirotorParams([nominal_params for _ in range(num_drones)], num_drones, device)
-    for idx in range(num_drones):
-        update_vehicle_params(idx,
-                              randomization_ranges,
-                              batch_params)
-    return batch_params
+    pass
 
 def update_vehicle_params(idx,
                           ranges,

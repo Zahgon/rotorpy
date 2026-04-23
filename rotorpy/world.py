@@ -66,8 +66,7 @@ class World(object):
         Example use:
             my_word.to_file('my_filename.json')
         """
-        with open(filename, 'w') as file:  # TODO check for directory to exist
-            file.write(json.dumps(self.world, cls=NumpyJSONEncoder, indent=4))
+        pass
 
     def closest_points(self, points):
         """
@@ -193,16 +192,11 @@ class World(object):
         return bounds_artists + block_artists
 
     def draw_line(self, ax, points, color=None, linewidth=2):
-        path_length = np.sum(np.linalg.norm(np.diff(points, axis=0),axis=1))
-        pts = interp_path(points, res=path_length/1000)
-        # The scatter object is assigned a single z-order value. Split for better occlusion rendering.
-        for p in np.array_split(pts, 20):
-            ax.scatter(p[:,0], p[:,1], p[:,2], s=linewidth**2, c=color, edgecolors='none', depthshade=False)
+        pass
 
     def draw_points(self, ax, points, color=None, markersize=4):
         # The scatter object is assigned a single z-order value. Split for better occlusion rendering.
-        for p in np.array_split(points, 20):
-            ax.scatter(p[:,0], p[:,1], p[:,2], s=markersize**2, c=color, edgecolors='none', depthshade=False)
+        pass
 
     # The follow class methods are convenience functions for building different
     # kinds of parametric worlds.
@@ -277,22 +271,7 @@ class World(object):
         Returns:
             world, World object
         """
-
-        # Bounds are outer boundary for world, which are an implicit obstacle.
-        bounds = {'extents': [0, world_dims[0], 0, world_dims[1], 0, world_dims[2]]}
-
-        # Blocks are obstacles in the environment.
-        xs = np.random.uniform(0, world_dims[0], num_trees)
-        ys = np.random.uniform(0, world_dims[1], num_trees)
-        pts = np.stack((xs, ys), axis=-1) # min corner location of trees
-        w, h = tree_width, tree_height
-        blocks = []
-        for pt in pts:
-            extents = list(np.round([pt[0], pt[0]+w, pt[1], pt[1]+w, 0, h], 2))
-            blocks.append({'extents': extents, 'color': [1, 0, 0]})
-
-        world_data = {'bounds': bounds, 'blocks': blocks}
-        return cls(world_data)
+        pass
 
 
 if __name__ == '__main__':

@@ -32,13 +32,7 @@ def _generate_normals(polygons):
     This normal of course might not make sense for polygons with
     more than three points not lying in a plane.
     '''
-
-    normals = []
-    for verts in polygons:
-        v1 = np.array(verts[0]) - np.array(verts[1])
-        v2 = np.array(verts[2]) - np.array(verts[0])
-        normals.append(np.cross(v1, v2))
-    return normals
+    pass
 
 def _shade_colors(color, normals):
     '''
@@ -189,36 +183,7 @@ class Cuboid():
         Returns
             verts, shape=(6_faces, 4_points, 3_coordinates)
         """
-
-        # Coordinates of each point.
-        (x, y, z) = (x_span, y_span, z_span)
-        bot_pts = np.array([
-            [0, 0, 0],
-            [x, 0, 0],
-            [x, y, 0],
-            [0, y, 0]])
-        top_pts = np.array([
-            [0, 0, z],
-            [x, 0, z],
-            [x, y, z],
-            [0, y, z]])
-        pts = np.concatenate((bot_pts, top_pts), axis=0)
-
-        # Indices of points for each face.
-        side_faces = [(i, (i+1)%4, 4+((i+1)%4), 4+i) for i in range(4)]
-        side_faces = np.array(side_faces, dtype=int)
-        bot_faces = np.arange(4, dtype=int)
-        bot_faces.shape = (1,4)
-        top_faces = 4 + bot_faces
-        all_faces = np.concatenate((side_faces, bot_faces, top_faces), axis=0)
-
-        # Vertex list.
-        xt = pts[:,0][all_faces]
-        yt = pts[:,1][all_faces]
-        zt = pts[:,2][all_faces]
-        verts = np.stack((xt, yt, zt), axis=-1)
-
-        return verts
+        pass
 
 class Cylinder():
 
@@ -266,56 +231,7 @@ class Cylinder():
         Returns
             verts, [n_triangles, 3_points, 3_coordinates]
         """
-
-        theta = np.linspace(0, 2*np.pi, n_pts, endpoint=False)
-        delta_theta = (theta[1]-theta[0])/2
-
-        # Points around the bottom rim, top rim, bottom center, and top center.
-        bot_pts = np.zeros((3, n_pts))
-        bot_pts[0,:] = radius * np.cos(theta)
-        bot_pts[1,:] = radius * np.sin(theta)
-        bot_pts[2,:] = np.full(n_pts, -height/2)
-        top_pts = np.zeros((3, n_pts))
-        top_pts[0,:] = radius * np.cos(theta + delta_theta)
-        top_pts[1,:] = radius * np.sin(theta + delta_theta)
-        top_pts[2,:] = np.full(n_pts, height/2)
-        bot_center = np.array([[0], [0], [-height/2]])
-        top_center = np.array([[0], [0],  [height/2]])
-        pts = np.concatenate((bot_pts, top_pts, bot_center, top_center), axis=1)
-
-        # Triangle indices for the shell.
-        up_triangles = np.stack((
-            np.arange(0, n_pts, dtype=int),
-            np.arange(1, n_pts+1, dtype=int),
-            np.arange(n_pts+0, n_pts+n_pts, dtype=int)))
-        up_triangles[1,-1] = 0
-        down_triangles = np.stack((
-            np.arange(0, n_pts, dtype=int),
-            np.arange(n_pts, n_pts+n_pts, dtype=int),
-            np.arange(n_pts-1, n_pts+n_pts-1, dtype=int)))
-        down_triangles[2,0] = n_pts+n_pts-1
-        shell_triangles = np.concatenate((up_triangles, down_triangles), axis=1)
-
-        # Triangle indices for the bottom.
-        bot_triangles = np.stack((
-            np.arange(0, n_pts, dtype=int),
-            np.arange(1, n_pts+1, dtype=int),
-            np.full(n_pts, 2*n_pts, dtype=int)))
-        bot_triangles[1,-1] = 0
-        top_triangles = np.stack((
-            np.arange(n_pts+0, n_pts+n_pts, dtype=int),
-            np.arange(n_pts+1, n_pts+n_pts+1, dtype=int),
-            np.full(n_pts, 2*n_pts+1, dtype=int)))
-        top_triangles[1,-1] = n_pts
-
-        all_triangles = np.concatenate((shell_triangles, bot_triangles, top_triangles), axis=1)
-
-        xt = pts[0,:][all_triangles.T]
-        yt = pts[1,:][all_triangles.T]
-        zt = pts[2,:][all_triangles.T]
-        verts = np.stack((xt, yt, zt), axis=-1)
-
-        return verts
+        pass
 
 class Quadrotor():
 

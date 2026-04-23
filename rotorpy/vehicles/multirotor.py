@@ -192,13 +192,7 @@ class Multirotor(object):
         The rotor_geometry is an array of length (n,3), where n is the number of rotors. 
         Each row corresponds to the position vector of the rotor relative to the CoM. 
         """
-
-        self.rotor_geometry = np.array([]).reshape(0,3)
-        for rotor in self.rotor_pos:
-            r = self.rotor_pos[rotor]
-            self.rotor_geometry = np.vstack([self.rotor_geometry, r])
-
-        return
+        pass
 
     def statedot(self, state, control, t_step):
         """
@@ -518,9 +512,7 @@ class Multirotor(object):
         Rotate the unit vector k by quaternion q. This is the third column of
         the rotation matrix associated with a rotation by q.
         """
-        return np.array([  2*(q[0]*q[2]+q[1]*q[3]),
-                           2*(q[1]*q[2]-q[0]*q[3]),
-                         1-2*(q[0]**2  +q[1]**2)    ])
+        pass
 
     @classmethod
     def hat_map(cls, s):
@@ -720,17 +712,7 @@ class BatchedMultirotorParams:
         """
         Update various drag parameters of the drone at index idx. Parameters with value None are not updated.
         """
-        if c_Dx is not None:
-            self.drag_matrix[idx][0,0] = c_Dx
-        if c_Dy is not None:
-            self.drag_matrix[idx][1,1] = c_Dy
-        if c_Dz is not None:
-            self.drag_matrix[idx][2,2] = c_Dz
-        if k_d is not None:
-            self.rotor_drag_matrix[idx][0,0] = k_d
-            self.rotor_drag_matrix[idx][1,1] = k_d
-        if k_z is not None:
-            self.rotor_drag_matrix[idx][2,2] = k_z
+        pass
 
     def extract_geometry(self):
         """
@@ -739,18 +721,7 @@ class BatchedMultirotorParams:
         The rotor_geometry is a tensor of shape (num_drones, n,3), where n is the number of rotors.
         Each row corresponds to the position vector of the rotor relative to the CoM.
         """
-
-        geoms = []
-        geom_hat_maps = []
-        for i in range(self.num_drones):
-            rotor_geometry = np.array([]).reshape(0, 3)
-            for rotor in self.rotor_pos[i]:
-                r = self.rotor_pos[i][rotor]
-                rotor_geometry = np.vstack([rotor_geometry, r])
-            geoms.append(rotor_geometry)
-            geom_hat_maps.append(BatchedMultirotor.hat_map(torch.from_numpy(rotor_geometry.squeeze())).numpy())
-        self.rotor_geometry = torch.from_numpy(np.array(geoms)).to(self.device)
-        self.rotor_geometry_hat_maps = torch.from_numpy(np.array(geom_hat_maps)).to(self.device)
+        pass
 
 
 class BatchedMultirotor(object):
@@ -1107,9 +1078,7 @@ class BatchedMultirotor(object):
         Rotate the unit vector k by quaternion q. This is the third column of
         the rotation matrix associated with a rotation by q.
         """
-        return np.array([2 * (q[0] * q[2] + q[1] * q[3]),
-                         2 * (q[1] * q[2] - q[0] * q[3]),
-                         1 - 2 * (q[0] ** 2 + q[1] ** 2)])
+        pass
 
     @classmethod
     def hat_map(cls, s):

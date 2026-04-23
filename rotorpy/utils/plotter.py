@@ -217,52 +217,7 @@ class Plotter():
     def unpack_results(self, result):
 
         # Unpack the dictionary of results
-        time                = result['time']
-        state               = result['state']
-        control             = result['control']
-        flat                = result['flat']
-        imu_measurements    = result['imu_measurements']
-        imu_gt              = result['imu_gt']
-        mocap               = result['mocap_measurements']
-        state_estimate      = result['state_estimate']
-
-        # Unpack each result into NumPy arrays
-        x = state['x']
-        x_des = flat['x']
-        v = state['v']
-        v_des = flat['x_dot']
-
-        q = state['q']
-        q_des = control['cmd_q']
-        w = state['w']
-
-        s_des = control['cmd_motor_speeds']
-        s = state['rotor_speeds']
-        M = control['cmd_moment']
-        T = control['cmd_thrust']
-
-        wind = state['wind']
-
-        accel   = imu_measurements['accel']
-        gyro    = imu_measurements['gyro']
-
-        accel_gt = imu_gt['accel']
-
-        x_mc = mocap['x']
-        v_mc = mocap['v']
-        q_mc = mocap['q']
-        w_mc = mocap['w']
-
-        filter_state = state_estimate['filter_state']
-        covariance = state_estimate['covariance']
-        if filter_state.shape[1] > 0:
-            sd = 3*np.sqrt(np.diagonal(covariance, axis1=1, axis2=2))
-            self.estimator_exists = True
-        else:
-            sd = []
-            self.estimator_exists = False
-
-        return (time, x, x_des, v, v_des, q, q_des, w, s, s_des, M, T, wind, accel, gyro, accel_gt, x_mc, v_mc, q_mc, w_mc, filter_state, covariance, sd)
+        pass
 
 def plot_map(ax, world_data, equal_aspect=True, color=None, edgecolor=None, alpha=1, world_bounds=True, axes=True):
     """

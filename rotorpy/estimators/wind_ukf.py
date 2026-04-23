@@ -122,52 +122,13 @@ class WindUKF:
         """
         Process model
         """
-
-        va = np.sqrt((xk[3]-xk[6])**2 + (xk[4]-xk[7])**2 + (xk[5]-xk[8])**2)  # Compute the norm of the airspeed vector
-
-        # The process model is integrated using forward Euler. Below assumes Euler angles are given in order of [phi, theta, psi] (XYZ)
-        # xdot = np.array([self.uk[1] + xk[0]*xk[1]*self.uk[2] + xk[2]*self.uk[3], 
-        #                 self.uk[2] - xk[0]*self.uk[3], 
-        #                 xk[0]*self.uk[2] + self.uk[3], 
-        #                 -self.c_Dx/self.mass*(xk[3]-xk[6])*va + self.g*xk[1] + xk[4]*self.uk[3] - xk[5]*self.uk[1],
-        #                 -self.c_Dy/self.mass*(xk[4]-xk[7])*va - self.g*xk[0] + xk[5]*self.uk[1] - xk[3]*self.uk[3], 
-        #                 self.uk[0] - self.c_Dz/self.mass*(xk[5]-xk[8])*va - self.g + xk[3]*self.uk[2] - xk[4]*self.uk[1], 
-        #                 0,
-        #                 0,
-        #                 0])
-
-        # The process model, below assumes Euler angles are given in the order of [psi, theta, phi] (ZYX)
-        xdot = np.array([xk[2]*self.uk[2] + self.uk[3], 
-                        self.uk[2] - xk[2]*self.uk[3], 
-                        self.uk[1] + xk[2]*xk[1]*self.uk[2] + xk[0]*self.uk[3], 
-                        -self.c_Dx/self.mass*(xk[3]-xk[6])*va + self.g*xk[1] + xk[4]*self.uk[3] - xk[5]*self.uk[1],
-                        -self.c_Dy/self.mass*(xk[4]-xk[7])*va - self.g*xk[2] + xk[5]*self.uk[1] - xk[3]*self.uk[3], 
-                        self.uk[0] - self.c_Dz/self.mass*(xk[5]-xk[8])*va - self.g + xk[3]*self.uk[2] - xk[4]*self.uk[1], 
-                        0,
-                        0,
-                        0])
-
-        xkp1 = xk + xdot*dt
-
-        return xkp1
+        pass
 
     def h(self, xk):
         """
         Measurement model
         """
-
-        h = np.zeros(xk.shape)
-
-        va = np.sqrt((xk[3]-xk[6])**2 + (xk[4]-xk[7])**2 + (xk[5]-xk[8])**2)  # Compute the norm of the airspeed vector
-
-        h[0:3] = np.hstack((np.eye(3), np.zeros((3,6))))@(xk)
-        h[3:6] = np.hstack((np.zeros((3,3)), np.eye(3), np.zeros((3,3))))@(xk)
-
-        h[6:] = np.array([-self.c_Dx/self.mass*(xk[3]-xk[6])*va, 
-                          -self.c_Dy/self.mass*(xk[4]-xk[7])*va,
-                          self.uk[0]-self.c_Dz/self.mass*(xk[5]-xk[8])*va])
-
-        return h
+        pass
 
     def construct_control_vector(self, ground_truth_state, controller_command):
         """
